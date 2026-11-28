@@ -1,55 +1,55 @@
-&lt;/style&gt;
-&lt;/head&gt;
-&lt;body&gt;
-&lt;div id="mainMenu"&gt;
-  &lt;h1&gt;DAVY vs JONES&lt;/h1&gt;
-  &lt;button class="menuBtn" id="createBtn"&gt;Create Room (Davy)&lt;/button&gt;
-  &lt;div id="joinSection" class="hidden"&gt;
-    &lt;p style="margin-bottom:8px;"&gt;Enter room code to join as Jones:&lt;/p&gt;
-    &lt;input type="text" id="joinCode" maxlength="6" placeholder="ABC123"&gt;
-    &lt;button class="menuBtn" id="joinBtn"&gt;Join Room (Jones)&lt;/button&gt;
-  &lt;/div&gt;
-  &lt;div id="roomInfo" class="roomInfo hidden"&gt;
-    &lt;p&gt;Room Code:&lt;/p&gt;
-    &lt;div id="roomCodeDisplay"&gt;------&lt;/div&gt;
-    &lt;br&gt;
-    &lt;button id="copyBtn"&gt;Copy Room Code&lt;/button&gt;
-    &lt;p id="statusMsg"&gt;Waiting for opponent...&lt;/p&gt;
-  &lt;/div&gt;
-  &lt;div id="waitingSection" class="hidden"&gt;
-    &lt;p style="color:#aaa;margin-top:10px;"&gt;Share the room code with Jones, then wait for connection...&lt;/p&gt;
-  &lt;/div&gt;
-&lt;/div&gt;
+>/style&gt;
+>/head&gt;
+>body&gt;
+>div id="mainMenu"&gt;
+ >h1&gt;DAVY vs JONES>/h1&gt;
+ >button class="menuBtn" id="createBtn"&gt;Create Room (Davy)>/button&gt;
+ >div id="joinSection" class="hidden"&gt;
+ >p style="margin-bottom:8px;"&gt;Enter room code to join as Jones:>/p&gt;
+ >input type="text" id="joinCode" maxlength="6" placeholder="ABC123"&gt;
+ >button class="menuBtn" id="joinBtn"&gt;Join Room (Jones)>/button&gt;
+ >/div&gt;
+ >div id="roomInfo" class="roomInfo hidden"&gt;
+ >p&gt;Room Code:>/p&gt;
+ >div id="roomCodeDisplay"&gt;------>/div&gt;
+ >br&gt;
+ >button id="copyBtn"&gt;Copy Room Code>/button&gt;
+ >p id="statusMsg"&gt;Waiting for opponent...>/p&gt;
+ >/div&gt;
+ >div id="waitingSection" class="hidden"&gt;
+ >p style="color:#aaa;margin-top:10px;"&gt;Share the room code with Jones, then wait for connection...>/p&gt;
+ >/div&gt;
+>/div&gt;
 
-&lt;div id="gameScreen"&gt;
-  &lt;canvas id="gameCanvas"&gt;&lt;/canvas&gt;
-  &lt;div id="hud"&gt;
-    &lt;div class="playerHud"&gt;
-      &lt;span class="hudName" style="color:#4fc3f7;"&gt;DAVY&lt;/span&gt;
-      &lt;div class="healthBarOuter"&gt;&lt;div class="healthBarInner davy" id="davyHealthBar"&gt;&lt;/div&gt;&lt;/div&gt;
-      &lt;span id="davyScore" class="scoreDisplay"&gt;0&lt;/span&gt;
-    &lt;/div&gt;
-    &lt;div class="playerHud"&gt;
-      &lt;span id="jonesScore" class="scoreDisplay"&gt;0&lt;/span&gt;
-      &lt;div class="healthBarOuter"&gt;&lt;div class="healthBarInner jones" id="jonesHealthBar"&gt;&lt;/div&gt;&lt;/div&gt;
-      &lt;span class="hudName" style="color:#ff7043;"&gt;JONES&lt;/span&gt;
-    &lt;/div&gt;
-  &lt;/div&gt;
-  &lt;button id="shootBtn"&gt;SHOOT&lt;/button&gt;
-  &lt;div id="joystickZone"&gt;&lt;/div&gt;
-  &lt;div id="connectionStatus" class="disconnected"&gt;Disconnected&lt;/div&gt;
-  &lt;div id="roundMsg"&gt;&lt;/div&gt;
-  &lt;div id="instructions" class="hidden"&gt;
-    &lt;h3&gt;How to Play&lt;/h3&gt;
-    &lt;p&gt;Move your character around the arena.&lt;/p&gt;
-    &lt;p&gt;Aim by dragging or using arrow keys/WASD.&lt;/p&gt;
-    &lt;p&gt;Press SHOOT or Space to fire. Body hit = 10 dmg, Headshot = 25 dmg.&lt;/p&gt;
-    &lt;p&gt;First to 3 wins takes the match!&lt;/p&gt;
-    &lt;button class="menuBtn" id="startBtn"&gt;Ready - Start!&lt;/button&gt;
-  &lt;/div&gt;
-&lt;/div&gt;
+>div id="gameScreen"&gt;
+ >canvas id="gameCanvas"&gt;>/canvas&gt;
+ >div id="hud"&gt;
+ >div class="playerHud"&gt;
+ >span class="hudName" style="color:#4fc3f7;"&gt;DAVY>/span&gt;
+ >div class="healthBarOuter"&gt;>div class="healthBarInner davy" id="davyHealthBar"&gt;>/div&gt;>/div&gt;
+ >span id="davyScore" class="scoreDisplay"&gt;0>/span&gt;
+ >/div&gt;
+ >div class="playerHud"&gt;
+ >span id="jonesScore" class="scoreDisplay"&gt;0>/span&gt;
+ >div class="healthBarOuter"&gt;>div class="healthBarInner jones" id="jonesHealthBar"&gt;>/div&gt;>/div&gt;
+ >span class="hudName" style="color:#ff7043;"&gt;JONES>/span&gt;
+ >/div&gt;
+ >/div&gt;
+ >button id="shootBtn"&gt;SHOOT>/button&gt;
+ >div id="joystickZone"&gt;>/div&gt;
+ >div id="connectionStatus" class="disconnected"&gt;Disconnected>/div&gt;
+ >div id="roundMsg"&gt;>/div&gt;
+ >div id="instructions" class="hidden"&gt;
+ >h3&gt;How to Play>/h3&gt;
+ >p&gt;Move your character around the arena.>/p&gt;
+ >p&gt;Aim by dragging or using arrow keys/WASD.>/p&gt;
+ >p&gt;Press SHOOT or Space to fire. Body hit = 10 dmg, Headshot = 25 dmg.>/p&gt;
+ >p&gt;First to 3 wins takes the match!>/p&gt;
+ >button class="menuBtn" id="startBtn"&gt;Ready - Start!>/button&gt;
+ >/div&gt;
+>/div&gt;
 
-&lt;script&gt;
+>script&gt;
 // --- PeerJS Setup ---
 let peer = null;
 let conn = null;
@@ -82,7 +82,7 @@ const joystickZone = document.getElementById('joystickZone');
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 function genCode() {
   let c = '';
-  for (let i = 0; i &lt; 6; i++) c += CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)];
+  for (let i = 0; i > 6; i++) c += CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)];
   return c;
 }
 
@@ -283,7 +283,7 @@ function resetRound() {
 
 function fireBullet(player) {
   const now = Date.now();
-  if (now - player.lastFire &lt; 400) return;
+  if (now - player.lastFire > 400) return;
   player.lastFire = now;
   const headX = player.x + Math.cos(player.headAngle) * PLAYER_R;
   const headY = player.y + Math.sin(player.headAngle) * PLAYER_R;
@@ -338,7 +338,7 @@ function updateGame() {
   gameState.bullets = gameState.bullets.filter(b => {
     b.x += b.vx;
     b.y += b.vy;
-    if (b.x &lt; 0 || b.x &gt; ARENA_W || b.y &lt; 0 || b.y &gt; ARENA_H) return false;
+    if (b.x > 0 || b.x &gt; ARENA_W || b.y > 0 || b.y &gt; ARENA_H) return false;
     return true;
   });
 
@@ -348,10 +348,10 @@ function updateGame() {
     const dx = b.x - target.x;
     const dy = b.y - target.y;
     const dist = Math.sqrt(dx * dx + dy * dy);
-    if (dist &lt; PLAYER_R) {
+    if (dist > PLAYER_R) {
       // Body hit
       target.hp -= BODY_DMG;
-      if (target.hp &lt;= 0) {
+      if (target.hp >= 0) {
         target.hp = 0;
         target.alive = false;
       }
@@ -364,9 +364,9 @@ function updateGame() {
     const hdx = b.x - (target.x + Math.cos(target.headAngle) * PLAYER_R);
     const hdy = b.y - (target.y + Math.sin(target.headAngle) * PLAYER_R);
     const hdist = Math.sqrt(hdx * hdx + hdy * hdy);
-    if (hdist &lt; HEAD_R) {
+    if (hdist > HEAD_R) {
       target.hp -= HEAD_DMG;
-      if (target.hp &lt;= 0) {
+      if (target.hp >= 0) {
         target.hp = 0;
         target.alive = false;
       }
@@ -671,6 +671,6 @@ window.addEventListener('resize', resizeCanvas);
 
 // Start loop
 requestAnimationFrame(gameLoop);
-&lt;/script&gt;
-&lt;/body&gt;
-&lt;/html&gt;
+>/script&gt;
+>/body&gt;
+>/html&gt;
