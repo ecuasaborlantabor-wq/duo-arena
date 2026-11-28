@@ -1,1 +1,676 @@
-&lt;!DOCTYPE html&gt;&lt;html lang="en"&gt;&lt;head&gt;&lt;meta charset="UTF-8"&gt;&lt;meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"&gt;&lt;title&gt;Duo Arena - 2 Player Shooter&lt;/title&gt;&lt;style&gt;*{margin:0;padding:0;box-sizing:border-box;}body{background:#0a0a0a;color:#fff;font-family:'Segoe UI',Arial,sans-serif;overflow:hidden;height:100vh;display:flex;justify-content:center;align-items:center;}#menu{position:absolute;z-index:100;text-align:center;width:100%;}#menu h1{font-size:3em;background:linear-gradient(45deg,#ff6b6b,#4ecdc4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:20px;}#menu button{display:block;margin:10px auto;padding:15px 40px;font-size:1.2em;background:#4ecdc4;border:none;border-radius:8px;cursor:pointer;transition:transform .2s;}#menu button:hover{transform:scale(1.05);}#codeInput{display:none;}#joinForm{display:none;margin-top:20px;}#joinForm input{padding:10px;font-size:1em;width:200px;margin-right:10px;}#joinForm button{padding:10px 20px;font-size:1em;background:#ff6b6b;border:none;border-radius:5px;cursor:pointer;}#connectionState{position:fixed;top:10px;right:10px;padding:8px 15px;background:rgba(0,0,0,.8);border-radius:20px;font-size:.85em;z-i dex:200;display:flex;align-items:center;gap:8px;}#connectionState .dot{width:10px;height:10px;border-radius:50%;background:#888;}#connectionState.connected .dot{background:#4ecdc4;}#connectionState.connecting .dot{background:#f39c12;animation:pulse 1s infinite;}@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.3;}}#gameCanvas{display:none;border:2px solid #333;}#hud{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;display:none;}#player1Stats,#player2Stats{position:absolute;top:10px;padding:10px;background:rgba(0,0,0,.7);border-radius:8px;}#player1Stats{left:10px;color:#4ecdc4;}#player2Stats{right:10px;color:#ff6b6b;}#roundInfo{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:2em;text-align:center;}#touchControls{display:none;position:absolute;bottom:0;width:100%;height:150px;pointer-events:auto;}#dpad{position:absolute;left:20px;bottom:20px;width:120px;height:120px;}#dpad button{width:40px;height:40px;position:absolute;background:rgba(255,255,255,.3);border:none;border-radius:50%;font-size:1.2em;color:#fff;}#dpad .up{top:0;left:40px;}#dpad .down{bottom:0;left:40px;}#dpad .left{left:0;bottom:40px;}#dpad .right{right:0;bottom:40px;}#shootBtn{position:absolute;right:20px;bottom:20px;width:80px;height:80px;background:rgba(255,107,107,.6);border:none;border-radius:50%;font-size:1em;color:#fff;pointer-events:auto;}@media(max-width:768px){#menu h1{font-size:2em;}#touchControls{display:flex;justify-content:space-between;}#dpad,#shootBtn{display:block !important;}}@media(min-width:769px){#touchControls{display:none !important;}}#matchScore{position:absolute;top:10px;left:50%;transform:translateX(-50%);font-size:1.5em;text-align:center;background:rgba(0,0,0,.7);padding:5px 20px;border-radius:8px;pointer-events:none;}#player1Stats{left:10px;}#player2Stats{right:10px;}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;div id="menu"&gt;&lt;h1>⚔️ Duo Arena&lt;/h1&gt;&lt;button id="createBtn" onclick="createGame()">Create Room&lt;/button&gt;&lt;button onclick="showJoin()">Join Room&lt;/button&gt;&lt;div id="joinForm"&gt;&lt;input type="text" id="roomCode" placeholder="Enter room code" maxlength="6"&gt;&lt;button onclick="joinGame()">Join&lt;/button&gt;&lt;/div&gt;&lt;/div&gt;&lt;div id="connectionState"&gt;&lt;div class="dot"&gt;&lt;/div&gt;&lt;span id="connText">Disconnected&lt;/span&gt;&lt;/div&gt;&lt;canvas id="gameCanvas"&gt;&lt;/canvas&gt;&lt;div id="hud"&gt;&lt;div id="player1Stats"&gt;&lt;h3&gt;🔵 Davy&lt;/h3&gt;&lt;div style="width:150px;height:15px;background:#333;border-radius:8px;margin-top:5px;"&gt;&lt;div id="p1Health" style="width:100%;height:100%;background:#4ecdc4;border-radius:8px;transition:width .3s;"&gt;&lt;/div&gt;&lt;/div&gt;&lt;p&gt;Score: &lt;span id="p1Score"&gt;0&lt;/span&gt;&lt;/p&gt;&lt;/div&gt;&lt;div id="player2Stats"&gt;&lt;h3&gt;🔴 Jones&lt;/h3&gt;&lt;div style="width:150px;height:15px;background:#333;border-radius:8px;margin-top:5px;"&gt;&lt;div id="p2Health" style="width:100%;height:100%;background:#ff6b6b;border-radius:8px;transition:width .3s;"&gt;&lt;/div&gt;&lt;/div&gt;&lt;p&gt;Score: &lt;span id="p2Score"&gt;0&lt;/span&gt;&lt;/p&gt;&lt;/div&gt;&lt;div id="matchScore"&gt;&lt;span id="matchScoreText"&gt;Davy 0 - 0 Jones&lt;/span&gt;&lt;/div&gt;&lt;div id="roundInfo"&gt;&lt;/div&gt;&lt;/div&gt;&lt;div id="touchControls"&gt;&lt;div id="dpad"&gt;&lt;button class="up" ontouchstart="mobileControls.UP=true" ontouchend="mobileControls.UP=false"&gt;↑&lt;/button&gt;&lt;button class="down" ontouchstart="mobileControls.DOWN=true" ontouchend="mobileControls.DOWN=false"&gt;↓&lt;/button&gt;&lt;button class="left" ontouchstart="mobileControls.LEFT=true" ontouchend="mobileControls.LEFT=false"&gt;←&lt;/button&gt;&lt;button class="right" ontouchstart="mobileControls.RIGHT=true" ontouchend="mobileControls.RIGHT=false"&gt;→&lt;/button&gt;&lt;/div&gt;&lt;button id="shootBtn" ontouchstart="mobileControls.SHOOT=true" ontouchend="mobileControls.SHOOT=false"&gt;🎯&lt;/button&gt;&lt;/div&gt;&lt;script&gt;const gameMode="local";let localPlayer1=null,localPlayer2=null;let isRoundStart=false;const canvas=document.getElementById('gameCanvas');const ctx=canvas.getContext('2d');canvas.width=800;canvas.height=600;const mobileControls={UP:false,DOWN:false,LEFT:false,RIGHT:false,SHOOT:false};const keys={};document.addEventListener('keydown',e=&gt;keys[e.key]=true);document.addEventListener('keyup',e=&gt;keys[e.key]=false);function createGame(){if(gameMode==="local"){startLocalGame();}else{alert('Peer-to-peer mode not available in this demo. Starting local two-player mode.');startLocalGame();}}function joinGame(){let code=document.getElementById('roomCode').value;if(gameMode==="local"){alert('Peer-to-peer mode not available in this demo. Starting local two-player mode.');startLocalGame();}else{alert('Could not connect. Starting local two-player mode.');startLocalGame();}}function showJoin(){document.getElementById('joinForm').style.display='block';}function startLocalGame(){document.getElementById('menu').style.display='none';canvas.style.display='block';document.getElementById('hud').style.display='block';document.getElementById('connectionState').className='connected';document.getElementById('connText').textContent='Local 2-Player';if(navigator.userAgent.match(/Android|iPhone/i)){document.getElementById('touchControls').style.display='flex';}resetMatch();}function resetMatch(){if(localPlayer1&amp;&amp;localPlayer2){localPlayer1.score=0;localPlayer2.score=0;}startRound();}function startRound(){isRoundStart=true;const info=document.getElementById('roundInfo');info.textContent='Round Start!';info.style.display='block';setTimeout(()=>{info.style.display='none';isRoundStart=false;},1500);if(!localPlayer1){localPlayer1={x:200,y:300,health:100,maxHealth:100,speed:4,size:20,headSize:12,color:'#4ecdc4',bullets:[],facing:1,dead:false};}if(!localPlayer2){localPlayer2={x:600,y:300,health:100,maxHealth:100,speed:4,size:20,headSize:12,color:'#ff6b6b',bullets:[],facing:-1,dead:false};}localPlayer1.bullets=[];localPlayer2.bullets=[];localPlayer1.health=localPlayer1.maxHealth;localPlayer2.health=localPlayer2.maxHealth;localPlayer1.dead=false;localPlayer2.dead=false;}function updatePlayer(p,up,down,left,right,shoot){if(p.dead)return;if(up&amp;&amp;p.y&gt;p.size)p.y-=p.speed;if(down&amp;&amp;p.y&lt;canvas.height-p.size)p.y+=p.speed;if(left&amp;&amp;p.x&gt;p.size){p.x-=p.speed;p.facing=-1;}if(right&amp;&amp;p.x&lt;canvas.width-p.size){p.x+=p.speed;p.facing=1;}if(shoot&amp;&amp;p.bullets.length&lt;5){p.bullets.push({x:p.x,y:p.y-headSize,dir:p.facing,life:100});}}function drawPlayer(p){if(p.dead)return;ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(p.x,p.y-8,4,0,Math.PI*2);ctx.fill();ctx.fillStyle='#333';ctx.beginPath();ctx.arc(p.x,p.y-8,3,0,Math.PI*2);ctx.fill();ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y-p.size-5,p.headSize,0,Math.PI*2);ctx.fill();}function updateBullets(p,otherP){for(let i=p.bullets.length-1;i&gt;=0;i--){let b=p.bullets[i];b.x+=b.dir*7;b.life--;if(b.life&lt;0||b.x&lt;0||b.x&gt;canvas.width){p.bullets.splice(i,1);continue;}if(Math.abs(b.x-otherP.x)&lt;p.size+5&amp;&amp;Math.abs(b.y-otherP.y)&lt;p.size+5){if(Math.abs(b.y-(otherP.y-otherP.size-5))&lt;otherP.headSize){otherP.health-=20;}else{otherP.health-=10;}p.bullets.splice(i,1);if(otherP.health&lt;=0){otherP.dead=true;otherP.health=0;updateHealthBars();p.score++;document.getElementById('roundInfo').textContent=(p===localPlayer1?'Davy':'Jones')+' wins the round!';document.getElementById('roundInfo').style.display='block';setTimeout(()=>{startRound();},2000);break;}}updateHealthBars();}}function updateHealthBars(){if(localPlayer1&amp;&amp;localPlayer2){document.getElementById('p1Health').style.width=(localPlayer1.health/localPlayer1.maxHealth*100)+'%';document.getElementById('p2Health').style.width=(localPlayer2.health/localPlayer2.maxHealth*100)+'%';document.getElementById('p1Score').textContent=localPlayer1.score;document.getElementById('p2Score').textContent=localPlayer2.score;document.getElementById('matchScoreText').textContent='Davy '+localPlayer1.score+' - '+localPlayer2.score+' Jones';}}function gameLoop(){ctx.fillStyle='#1a1a2e';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.strokeStyle='#333';ctx.setLineDash([5,5]);ctx.beginPath();ctx.moveTo(canvas.width/2,0);ctx.lineTo(canvas.width/2,canvas.height);ctx.stroke();ctx.setLineDash([]);if(isRoundStart){gameLoop();return;}if(gameMode==="local"){updatePlayer(localPlayer1,keys['w']||keys['W']||mobileControls.UP,keys['s']||keys['S']||mobileControls.DOWN,keys['a']||keys['A']||mobileControls.LEFT,keys['d']||keys['D']||mobileControls.RIGHT,keys[' ']||mobileControls.SHOOT);updatePlayer(localPlayer2,keys['ArrowUp']||mobileControls.UP,keys['ArrowDown']||mobileControls.DOWN,keys['ArrowLeft']||mobileControls.LEFT,keys['ArrowRight']||mobileControls.RIGHT,false);if(mobileControls.SHOOT){localPlayer2.bullets.push({x:localPlayer2.x,y:localPlayer2.y-20,dir:localPlayer2.facing,life:100});mobileControls.SHOOT=false;}}updateBullets(localPlayer1,localPlayer2);updateBullets(localPlayer2,localPlayer1);drawPlayer(localPlayer1);drawPlayer(localPlayer2);gameLoop();}gameLoop();&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;div id="mainMenu"&gt;
+  &lt;h1&gt;DAVY vs JONES&lt;/h1&gt;
+  &lt;button class="menuBtn" id="createBtn"&gt;Create Room (Davy)&lt;/button&gt;
+  &lt;div id="joinSection" class="hidden"&gt;
+    &lt;p style="margin-bottom:8px;"&gt;Enter room code to join as Jones:&lt;/p&gt;
+    &lt;input type="text" id="joinCode" maxlength="6" placeholder="ABC123"&gt;
+    &lt;button class="menuBtn" id="joinBtn"&gt;Join Room (Jones)&lt;/button&gt;
+  &lt;/div&gt;
+  &lt;div id="roomInfo" class="roomInfo hidden"&gt;
+    &lt;p&gt;Room Code:&lt;/p&gt;
+    &lt;div id="roomCodeDisplay"&gt;------&lt;/div&gt;
+    &lt;br&gt;
+    &lt;button id="copyBtn"&gt;Copy Room Code&lt;/button&gt;
+    &lt;p id="statusMsg"&gt;Waiting for opponent...&lt;/p&gt;
+  &lt;/div&gt;
+  &lt;div id="waitingSection" class="hidden"&gt;
+    &lt;p style="color:#aaa;margin-top:10px;"&gt;Share the room code with Jones, then wait for connection...&lt;/p&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;div id="gameScreen"&gt;
+  &lt;canvas id="gameCanvas"&gt;&lt;/canvas&gt;
+  &lt;div id="hud"&gt;
+    &lt;div class="playerHud"&gt;
+      &lt;span class="hudName" style="color:#4fc3f7;"&gt;DAVY&lt;/span&gt;
+      &lt;div class="healthBarOuter"&gt;&lt;div class="healthBarInner davy" id="davyHealthBar"&gt;&lt;/div&gt;&lt;/div&gt;
+      &lt;span id="davyScore" class="scoreDisplay"&gt;0&lt;/span&gt;
+    &lt;/div&gt;
+    &lt;div class="playerHud"&gt;
+      &lt;span id="jonesScore" class="scoreDisplay"&gt;0&lt;/span&gt;
+      &lt;div class="healthBarOuter"&gt;&lt;div class="healthBarInner jones" id="jonesHealthBar"&gt;&lt;/div&gt;&lt;/div&gt;
+      &lt;span class="hudName" style="color:#ff7043;"&gt;JONES&lt;/span&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+  &lt;button id="shootBtn"&gt;SHOOT&lt;/button&gt;
+  &lt;div id="joystickZone"&gt;&lt;/div&gt;
+  &lt;div id="connectionStatus" class="disconnected"&gt;Disconnected&lt;/div&gt;
+  &lt;div id="roundMsg"&gt;&lt;/div&gt;
+  &lt;div id="instructions" class="hidden"&gt;
+    &lt;h3&gt;How to Play&lt;/h3&gt;
+    &lt;p&gt;Move your character around the arena.&lt;/p&gt;
+    &lt;p&gt;Aim by dragging or using arrow keys/WASD.&lt;/p&gt;
+    &lt;p&gt;Press SHOOT or Space to fire. Body hit = 10 dmg, Headshot = 25 dmg.&lt;/p&gt;
+    &lt;p&gt;First to 3 wins takes the match!&lt;/p&gt;
+    &lt;button class="menuBtn" id="startBtn"&gt;Ready - Start!&lt;/button&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;script&gt;
+// --- PeerJS Setup ---
+let peer = null;
+let conn = null;
+let isHost = false;
+let myId = '';
+let otherId = '';
+let connected = false;
+let brokerAvailable = true;
+
+const statusEl = document.getElementById('statusMsg');
+const roomCodeDisplay = document.getElementById('roomCodeDisplay');
+const roomInfoDiv = document.getElementById('roomInfo');
+const waitingSection = document.getElementById('waitingSection');
+const createBtn = document.getElementById('createBtn');
+const joinSection = document.getElementById('joinSection');
+const joinCodeInput = document.getElementById('joinCode');
+const joinBtn = document.getElementById('joinBtn');
+const copyBtn = document.getElementById('copyBtn');
+const mainMenu = document.getElementById('mainMenu');
+const gameScreen = document.getElementById('gameScreen');
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+const connectionStatus = document.getElementById('connectionStatus');
+const roundMsg = document.getElementById('roundMsg');
+const instructions = document.getElementById('instructions');
+const startBtn = document.getElementById('startBtn');
+const shootBtn = document.getElementById('shootBtn');
+const joystickZone = document.getElementById('joystickZone');
+
+const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+function genCode() {
+  let c = '';
+  for (let i = 0; i &lt; 6; i++) c += CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)];
+  return c;
+}
+
+function setConnStatus(msg, state) {
+  connectionStatus.textContent = msg;
+  connectionStatus.className = state;
+}
+
+// --- Peer Connection ---
+function initPeer(id) {
+  try {
+    peer = new Peer(id, { debug: 0 });
+  } catch(e) {
+    brokerAvailable = false;
+    statusEl.textContent = 'ERROR: PeerJS broker unavailable. Check network connection.';
+    return;
+  }
+
+  peer.on('open', (id) => {
+    myId = id;
+    if (isHost) {
+      roomCodeDisplay.textContent = id;
+      roomInfoDiv.classList.remove('hidden');
+      waitingSection.classList.remove('hidden');
+      statusEl.textContent = 'Room ready! Share the 6-character code with Jones.';
+    }
+  });
+
+  peer.on('connection', (c) => {
+    if (conn) { c.close(); return; }
+    conn = c;
+    setupConn();
+  });
+
+  peer.on('error', (err) => {
+    console.error('Peer error:', err);
+    if (err.type === 'unavailable-id') {
+      if (isHost) initPeer(genCode());
+    } else if (err.type === 'peer-unavailable') {
+      statusEl.textContent = 'Player not found. Check the room code.';
+    } else if (err.type === 'network') {
+      brokerAvailable = false;
+      statusEl.textContent = 'Network error. PeerJS broker may be unavailable.';
+    } else if (err.type === 'server-error') {
+      brokerAvailable = false;
+      statusEl.textContent = 'Server error. Cannot connect to PeerJS broker.';
+    }
+  });
+
+  peer.on('disconnected', () => {
+    setConnStatus('Reconnecting...', 'disconnected');
+    setTimeout(() => { if (peer) peer.reconnect(); }, 2000);
+  });
+}
+
+function setupConn() {
+  conn.on('open', () => {
+    connected = true;
+    setConnStatus('Connected!', 'connected');
+    statusEl.textContent = 'Connected! Starting match...';
+    if (!isHost) {
+      gameScreen.style.display = 'block';
+      instructions.classList.remove('hidden');
+    }
+    if (isHost) {
+      gameScreen.style.display = 'block';
+      instructions.classList.remove('hidden');
+      initGameState();
+      sendWelcome();
+    }
+  });
+
+  conn.on('data', handleData);
+  conn.on('close', () => {
+    connected = false;
+    setConnStatus('Lost connection', 'disconnected');
+    statusEl.textContent = 'Opponent disconnected.';
+  });
+}
+
+function handleData(data) {
+  switch(data.type) {
+    case 'welcome':
+      gameState = JSON.parse(JSON.stringify(data.state));
+      gameState.roundStarted = false;
+      gameScreen.style.display = 'block';
+      instructions.classList.remove('hidden');
+      break;
+    case 'input':
+      if (isHost) {
+        gameState.players.jones.input = data.input;
+        gameState.players.jones.aim = data.aim;
+        gameState.players.jones.fire = data.fire;
+      }
+      break;
+    case 'fire':
+      if (isHost) {
+        gameState.players.jones.fire = true;
+      }
+      break;
+    case 'start':
+      gameState.roundStarted = true;
+      gameState.roundNum = data.roundNum;
+      showRoundMsg('Round ' + data.roundNum);
+      break;
+    case 'state':
+      gameState = data.state;
+      break;
+    case 'roundEvent':
+      showRoundMsg(data.msg);
+      break;
+  }
+}
+
+function sendWelcome() {
+  conn.send({
+    type: 'welcome',
+    state: JSON.parse(JSON.stringify(gameState))
+  });
+}
+
+// --- Game State ---
+const ARENA_W = 800;
+const ARENA_H = 600;
+const PLAYER_R = 20;
+const HEAD_R = 10;
+const BULLET_R = 4;
+const PLAYER_SPEED = 3;
+const MAX_HP = 100;
+const BODY_DMG = 10;
+const HEAD_DMG = 25;
+const WIN_SCORE = 3;
+
+let gameState = {};
+let gameRunning = false;
+let localInput = { x: 0, y: 0, aimX: 0, aimY: -1, fire: false };
+let joystickActive = false;
+let joystickCenter = { x: 0, y: 0 };
+let joystickPos = { x: 0, y: 0 };
+let keys = {};
+
+function initGameState() {
+  gameState = {
+    players: {
+      davy: {
+        x: ARENA_W / 2 - 100,
+        y: ARENA_H / 2,
+        hp: MAX_HP,
+        score: 0,
+        angle: 0,
+        headAngle: 0,
+        lastFire: 0,
+        input: { x: 0, y: 0 },
+        alive: true
+      },
+      jones: {
+        x: ARENA_W / 2 + 100,
+        y: ARENA_H / 2,
+        hp: MAX_HP,
+        score: 0,
+        angle: 0,
+        headAngle: Math.PI,
+        lastFire: 0,
+        input: { x: 0, y: 0 },
+        alive: true
+      }
+    },
+    bullets: [],
+    roundNum: 1,
+    roundStarted: false,
+    matchWinner: null,
+    lastUpdate: Date.now()
+  };
+}
+
+function showRoundMsg(msg) {
+  roundMsg.textContent = msg;
+  roundMsg.style.display = 'block';
+  setTimeout(() => { roundMsg.style.display = 'none'; }, 2000);
+}
+
+function resetRound() {
+  gameState.players.davy.x = ARENA_W / 2 - 100;
+  gameState.players.davy.y = ARENA_H / 2;
+  gameState.players.davy.hp = MAX_HP;
+  gameState.players.davy.alive = true;
+  gameState.players.davy.lastFire = 0;
+  gameState.players.jones.x = ARENA_W / 2 + 100;
+  gameState.players.jones.y = ARENA_H / 2;
+  gameState.players.jones.hp = MAX_HP;
+  gameState.players.jones.alive = true;
+  gameState.players.jones.lastFire = 0;
+  gameState.bullets = [];
+  gameState.roundStarted = false;
+  conn.send({ type: 'state', state: JSON.parse(JSON.stringify(gameState)) });
+  showRoundMsg('Round ' + gameState.roundNum);
+}
+
+function fireBullet(player) {
+  const now = Date.now();
+  if (now - player.lastFire &lt; 400) return;
+  player.lastFire = now;
+  const headX = player.x + Math.cos(player.headAngle) * PLAYER_R;
+  const headY = player.y + Math.sin(player.headAngle) * PLAYER_R;
+  const dx = Math.cos(player.headAngle);
+  const dy = Math.sin(player.headAngle);
+  gameState.bullets.push({
+    x: player === gameState.players.davy ? player.x + dx * PLAYER_R : player.x + dx * PLAYER_R,
+    y: player === gameState.players.davy ? player.y + dy * PLAYER_R : player.y + dy * PLAYER_R,
+    vx: dx * 7,
+    vy: dy * 7,
+    owner: player === gameState.players.davy ? 'davy' : 'jones'
+  });
+}
+
+function updateGame() {
+  if (!gameState.roundStarted || !connected) return;
+  const now = Date.now();
+  const pD = gameState.players.davy;
+  const pJ = gameState.players.jones;
+
+  // Apply input to host-side Davy
+  if (isHost) {
+    pD.x += localInput.x * PLAYER_SPEED;
+    pD.y += localInput.y * PLAYER_SPEED;
+    pD.angle = localInput.aimX !== 0 || localInput.aimY !== 0 ? Math.atan2(localInput.aimY, localInput.aimX) : pD.angle;
+    pD.headAngle = pD.angle;
+    if (localInput.fire) { fireBullet(pD); }
+    pD.input = { x: localInput.x, y: localInput.y };
+  } else {
+    // Guest: use last known input
+    pD.x += localInput.x * PLAYER_SPEED;
+    pD.y += localInput.y * PLAYER_SPEED;
+    pD.headAngle = Math.atan2(localInput.aimY, localInput.aimX);
+    if (localInput.fire) { fireBullet(pD); }
+  }
+
+  // Host processes Jones input from guest
+  if (isHost && pJ.input) {
+    pJ.x += pJ.input.x * PLAYER_SPEED;
+    pJ.y += pJ.input.y * PLAYER_SPEED;
+    if (pJ.aimX !== 0 || pJ.aimY !== 0) pJ.headAngle = Math.atan2(pJ.aimY, pJ.aimX);
+    if (pJ.fire) { fireBullet(pJ); }
+  }
+
+  // Clamp positions
+  [pD, pJ].forEach(p => {
+    p.x = Math.max(PLAYER_R, Math.min(ARENA_W - PLAYER_R, p.x));
+    p.y = Math.max(PLAYER_R, Math.min(ARENA_H - PLAYER_R, p.y));
+  });
+
+  // Update bullets
+  gameState.bullets = gameState.bullets.filter(b => {
+    b.x += b.vx;
+    b.y += b.vy;
+    if (b.x &lt; 0 || b.x &gt; ARENA_W || b.y &lt; 0 || b.y &gt; ARENA_H) return false;
+    return true;
+  });
+
+  // Collision detection (host authoritative)
+  gameState.bullets = gameState.bullets.filter(b => {
+    const target = b.owner === 'davy' ? pJ : pD;
+    const dx = b.x - target.x;
+    const dy = b.y - target.y;
+    const dist = Math.sqrt(dx * dx + dy * dy);
+    if (dist &lt; PLAYER_R) {
+      // Body hit
+      target.hp -= BODY_DMG;
+      if (target.hp &lt;= 0) {
+        target.hp = 0;
+        target.alive = false;
+      }
+      const attacker = b.owner === 'davy' ? pD : pJ;
+      attacker.score++;
+      conn.send({ type: 'state', state: JSON.parse(JSON.stringify(gameState)) });
+      return false;
+    }
+    // Headshot check
+    const hdx = b.x - (target.x + Math.cos(target.headAngle) * PLAYER_R);
+    const hdy = b.y - (target.y + Math.sin(target.headAngle) * PLAYER_R);
+    const hdist = Math.sqrt(hdx * hdx + hdy * hdy);
+    if (hdist &lt; HEAD_R) {
+      target.hp -= HEAD_DMG;
+      if (target.hp &lt;= 0) {
+        target.hp = 0;
+        target.alive = false;
+      }
+      const attacker = b.owner === 'davy' ? pD : pJ;
+      attacker.score++;
+      conn.send({ type: 'state', state: JSON.parse(JSON.stringify(gameState)) });
+      return false;
+    }
+    return true;
+  });
+
+  // Check round win
+  if (!pD.alive || !pJ.alive) {
+    if (pD.score &gt;= WIN_SCORE || pJ.score &gt;= WIN_SCORE) {
+      gameState.matchWinner = pD.score &gt;= WIN_SCORE ? 'davy' : 'jones';
+      showRoundMsg(gameState.matchWinner.toUpperCase() + ' WINS THE MATCH!');
+      conn.send({ type: 'roundEvent', msg: gameState.matchWinner.toUpperCase() + ' WINS THE MATCH!' });
+      return;
+    } else {
+      gameState.roundNum++;
+      resetRound();
+    }
+  }
+}
+
+function renderGame() {
+  if (!gameState.players) return;
+  const w = canvas.width;
+  const h = canvas.height;
+  const scaleX = w / ARENA_W;
+  const scaleY = h / ARENA_H;
+
+  // Clear
+  ctx.fillStyle = '#2d2d44';
+  ctx.fillRect(0, 0, w, h);
+
+  // Arena border
+  ctx.strokeStyle = '#555';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(10 * scaleX, 10 * scaleY, (ARENA_W - 20) * scaleX, (ARENA_H - 20) * scaleY);
+
+  const pD = gameState.players.davy;
+  const pJ = gameState.players.jones;
+
+  // Draw players
+  [
+    { p: pD, name: 'DAVY', color: '#4fc3f7' },
+    { p: pJ, name: 'JONES', color: '#ff7043' }
+  ].forEach(({ p, name, color }) => {
+    if (!p.alive) return;
+    // Body
+    ctx.beginPath();
+    ctx.arc(p.x * scaleX, p.y * scaleY, PLAYER_R * scaleX, 0, Math.PI * 2);
+    ctx.fillStyle = color;
+    ctx.fill();
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    // Head
+    const hx = (p.x + Math.cos(p.headAngle) * PLAYER_R) * scaleX;
+    const hy = (p.y + Math.sin(p.headAngle) * PLAYER_R) * scaleY;
+    ctx.beginPath();
+    ctx.arc(hx, hy, HEAD_R * scaleX, 0, Math.PI * 2);
+    ctx.fillStyle = '#fff';
+    ctx.fill();
+    // Name
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 12px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(name, p.x * scaleX, (p.y - PLAYER_R - 8) * scaleY);
+  });
+
+  // Draw bullets
+  gameState.bullets.forEach(b => {
+    ctx.beginPath();
+    ctx.arc(b.x * scaleX, b.y * scaleY, BULLET_R * scaleX, 0, Math.PI * 2);
+    ctx.fillStyle = '#ff0';
+    ctx.fill();
+  });
+
+  // Update HUD
+  document.getElementById('davyHealthBar').style.width = Math.max(0, (pD.hp / MAX_HP) * 100) + '%';
+  document.getElementById('jonesHealthBar').style.width = Math.max(0, (pJ.hp / MAX_HP) * 100) + '%';
+  document.getElementById('davyScore').textContent = pD.score;
+  document.getElementById('jonesScore').textContent = pJ.score;
+}
+
+function gameLoop() {
+  updateGame();
+  renderGame();
+  requestAnimationFrame(gameLoop);
+}
+
+// --- Broadcast host state at ~20/s ---
+setInterval(() => {
+  if (isHost && connected && conn && conn.open) {
+    conn.send({ type: 'state', state: JSON.parse(JSON.stringify(gameState)) });
+  }
+}, 50);
+
+// --- Send guest input to host ---
+function sendInput() {
+  if (!isHost && connected && conn && conn.open) {
+    conn.send({
+      type: 'input',
+      input: { x: localInput.x, y: localInput.y },
+      aim: { x: localInput.aimX, y: localInput.aimY },
+      fire: localInput.fire
+    });
+  }
+}
+
+// --- Controls ---
+// Keyboard
+document.addEventListener('keydown', (e) => {
+  keys[e.key] = true;
+  if (e.key === ' ' || e.key === 'Enter') {
+    e.preventDefault();
+    localInput.fire = true;
+  }
+  updateKeyboardInput();
+});
+document.addEventListener('keyup', (e) => {
+  keys[e.key] = false;
+  if (e.key === ' ' || e.key === 'Enter') {
+    localInput.fire = false;
+  }
+  updateKeyboardInput();
+});
+
+function updateKeyboardInput() {
+  localInput.x = 0;
+  localInput.y = 0;
+  if (keys['w'] || keys['W'] || keys['ArrowUp']) localInput.y = -1;
+  if (keys['s'] || keys['S'] || keys['ArrowDown']) localInput.y = 1;
+  if (keys['a'] || keys['A'] || keys['ArrowLeft']) localInput.x = -1;
+  if (keys['d'] || keys['D'] || keys['ArrowRight']) localInput.x = 1;
+  if (localInput.x !== 0 || localInput.y !== 0) {
+    localInput.aimX = localInput.x;
+    localInput.aimY = localInput.y;
+  }
+}
+
+// Mouse aim
+canvas.addEventListener('mousemove', (e) => {
+  const rect = canvas.getBoundingClientRect();
+  const mx = (e.clientX - rect.left) / rect.width * ARENA_W;
+  const my = (e.clientY - rect.top) / rect.height * ARENA_H;
+  localInput.aimX = mx - gameState.players.davy.x;
+  localInput.aimY = my - gameState.players.davy.y;
+  const len = Math.sqrt(localInput.aimX ** 2 + localInput.aimY ** 2);
+  if (len > 0) {
+    localInput.aimX /= len;
+    localInput.aimY /= len;
+  }
+});
+
+canvas.addEventListener('click', () => {
+  localInput.fire = true;
+  setTimeout(() => { localInput.fire = false; }, 100);
+});
+
+// Touch joystick
+let touchId = null;
+joystickZone.addEventListener('touchstart', (e) => {
+  e.preventDefault();
+  const t = e.changedTouches[0];
+  touchId = t.identifier;
+  joystickActive = true;
+  const rect = joystickZone.getBoundingClientRect();
+  joystickCenter = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+  joystickPos = { x: t.clientX, y: t.clientY };
+  updateJoystickInput();
+});
+
+joystickZone.addEventListener('touchmove', (e) => {
+  e.preventDefault();
+  for (let t of e.changedTouches) {
+    if (t.identifier === touchId) {
+      joystickPos = { x: t.clientX, y: t.clientY };
+      updateJoystickInput();
+    }
+  }
+});
+
+joystickZone.addEventListener('touchend', (e) => {
+  e.preventDefault();
+  joystickActive = false;
+  touchId = null;
+  localInput.x = 0;
+  localInput.y = 0;
+});
+
+function updateJoystickInput() {
+  const dx = joystickPos.x - joystickCenter.x;
+  const dy = joystickPos.y - joystickCenter.y;
+  const dist = Math.sqrt(dx * dx + dy * dy);
+  const maxDist = 45;
+  if (dist > 0) {
+    localInput.x = Math.min(dist, maxDist) / maxDist * Math.sign(dx);
+    localInput.y = Math.min(dist, maxDist) / maxDist * Math.sign(dy);
+    localInput.aimX = localInput.x;
+    localInput.aimY = localInput.y;
+  } else {
+    localInput.x = 0;
+    localInput.y = 0;
+  }
+}
+
+// Touch shoot button
+let shootTouchId = null;
+shootBtn.addEventListener('touchstart', (e) => {
+  e.preventDefault();
+  localInput.fire = true;
+  const t = e.changedTouches[0];
+  shootTouchId = t.identifier;
+});
+document.addEventListener('touchend', (e) => {
+  for (let t of e.changedTouches) {
+    if (t.identifier === shootTouchId) {
+      localInput.fire = false;
+      shootTouchId = null;
+    }
+  }
+});
+
+// --- UI Events ---
+createBtn.addEventListener('click', () => {
+  isHost = true;
+  const code = genCode();
+  initPeer(code);
+  createBtn.disabled = true;
+  joinSection.classList.remove('hidden');
+});
+
+joinBtn.addEventListener('click', () => {
+  const code = joinCodeInput.value.trim().toUpperCase();
+  if (!code || code.length !== 6) {
+    statusEl.textContent = 'Please enter a 6-character room code.';
+    return;
+  }
+  isHost = false;
+  otherId = code;
+  peer = new Peer({ debug: 0 });
+  peer.on('open', () => {
+    peer.on('error', (err) => {
+      if (err.type === 'peer-unavailable') {
+        statusEl.textContent = 'Player not found. Check the room code.';
+      } else if (err.type === 'network' || err.type === 'server-error') {
+        brokerAvailable = false;
+        statusEl.textContent = 'Network error. PeerJS broker may be unavailable.';
+      }
+    });
+    conn = peer.connect(otherId, { reliable: true });
+    setupConn();
+  });
+  peer.on('error', (err) => {
+    if (err.type !== 'peer-unavailable' && err.type !== 'network' && err.type !== 'server-error') return;
+    statusEl.textContent = 'Connection error: ' + err.type;
+  });
+  createBtn.disabled = true;
+  joinSection.classList.add('hidden');
+});
+
+copyBtn.addEventListener('click', () => {
+  const code = roomCodeDisplay.textContent;
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(code).then(() => {
+      copyBtn.textContent = 'Copied!';
+      setTimeout(() => { copyBtn.textContent = 'Copy Room Code'; }, 1500);
+    });
+  } else {
+    const ta = document.createElement('textarea');
+    ta.value = code;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    copyBtn.textContent = 'Copied!';
+    setTimeout(() => { copyBtn.textContent = 'Copy Room Code'; }, 1500);
+  }
+});
+
+startBtn.addEventListener('click', () => {
+  instructions.classList.add('hidden');
+  gameState.roundStarted = true;
+  gameState.roundNum = 1;
+  showRoundMsg('Round 1 - Go!');
+  if (isHost) {
+    conn.send({ type: 'start', roundNum: 1 });
+  } else {
+    sendInput();
+  }
+});
+
+// Resize
+function resizeCanvas() {
+  canvas.width = gameScreen.clientWidth;
+  canvas.height = gameScreen.clientHeight;
+}
+window.addEventListener('resize', resizeCanvas);
+
+// Start loop
+requestAnimationFrame(gameLoop);
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
