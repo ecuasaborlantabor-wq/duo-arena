@@ -8,7 +8,7 @@
 <div id="start"><div class="card"><h1>GOKU: CITY BREAKOUT</h1><p>Explore a modern 3D city as Goku. Run through the streets, leap between buildings, take flight and collect five lost energy orbs. This is an original fan-made browser prototype.</p><p>Touch controls are enabled for tablets. Landscape mode recommended.</p><button id="play">ENTER THE CITY</button></div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-const canvas=document.querySelector('#game'),scene=new THREE.Scene();scene.background=new THREE.Color(0x8cc5e8);scene.fog=new THREE.Fog(0x8497a4,115,255);
+const canvas=document.querySelector('#game'),scene=new THREE.Scene();scene.background=new THREE.Color(0x9bc9dc);scene.fog=new THREE.Fog(0x8497a4,180,430);
 const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,700);
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true});renderer.setPixelRatio(1);renderer.setSize(Math.max(480,Math.floor(innerWidth*.72)),Math.max(320,Math.floor(innerHeight*.72)),false);renderer.domElement.style.width='100%';renderer.domElement.style.height='100%';renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
 scene.add(new THREE.HemisphereLight(0xd9efff,0x536071,2));const sun=new THREE.DirectionalLight(0xffedcf,2.2);sun.position.set(-50,100,40);sun.castShadow=true;scene.add(sun);
@@ -16,10 +16,34 @@ const mat=(c,r=.8,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,meta
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(700,700),mat(0x687d70));ground.rotation.x=-Math.PI/2;ground.position.y=-.12;ground.receiveShadow=true;scene.add(ground);
 const roadMat=mat(0x252d36),lineMat=mat(0xf4d879),sideMat=mat(0x9ba6a6);
 function road(x,z,w,d){let o=new THREE.Mesh(new THREE.BoxGeometry(w,.08,d),roadMat);o.position.set(x,.01,z);scene.add(o);for(let i=-Math.floor((w||d)/12);i<=Math.floor((w||d)/12);i++){let horizontal=w>d;let l=new THREE.Mesh(new THREE.BoxGeometry(horizontal?3:.18,.1,horizontal?.18:3),lineMat);l.position.set(x+(horizontal?i*12:0),.07,z+(horizontal?0:i*12));scene.add(l)}}
-road(0,0,700,22);road(0,0,22,700);for(let i=-4;i<=4;i++){road(i*70,0,10,700);road(0,i*70,700,10)}
-const buildings=[];for(let x=-290;x<=290;x+=35)for(let z=-290;z<=290;z+=35){if(Math.abs(x)<27||Math.abs(z)<27)continue;let h=12+Math.random()*58,w=17+Math.random()*10,d=17+Math.random()*10;let b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat([0x8b9aa8,0xb2a18c,0x697e91,0x9aabb2,0x776f72][Math.floor(Math.random()*5)]));b.position.set(x,h/2,z);b.castShadow=true;b.receiveShadow=true;scene.add(b);buildings.push({x,z,w,d,h});let roof=new THREE.Mesh(new THREE.BoxGeometry(w+.3,.6,d+.3),mat(0x394756));roof.position.set(x,h,z);scene.add(roof);for(let y=4;y<h-2;y+=5)for(let sx of [-1,1]){let win=new THREE.Mesh(new THREE.BoxGeometry(.15,1.5,d*.65),mat(0x8bd5e8,.3,.1));win.position.set(x+sx*(w/2+.09),y,z);scene.add(win)}}
-for(let i=0;i<90;i++){let x=(Math.random()-.5)*600,z=(Math.random()-.5)*600;if(Math.abs(x)<28||Math.abs(z)<28)continue;let trunk=new THREE.Mesh(new THREE.CylinderGeometry(.45,.7,3,7),mat(0x61432c));trunk.position.set(x,1.5,z);scene.add(trunk);let crown=new THREE.Mesh(new THREE.SphereGeometry(2.7,8,7),mat(0x397b49));crown.position.set(x,4,z);scene.add(crown)}
-// Goku-inspired original low-poly hero
+// ORAN: stylized Front de Mer, port, Place du 1er Novembre and Santa Cruz hill.
+scene.remove(ground);
+const sea=new THREE.Mesh(new THREE.PlaneGeometry(900,650),new THREE.MeshStandardMaterial({color:0x176b91,roughness:.3,metalness:.15}));sea.rotation.x=-Math.PI/2;sea.position.set(0,-9,-245);scene.add(sea);
+const land=new THREE.Mesh(new THREE.BoxGeometry(700,5,360),mat(0x9b927d));land.position.set(0,-2.7,130);land.receiveShadow=true;scene.add(land);
+const cliff=new THREE.Mesh(new THREE.BoxGeometry(700,42,18),mat(0x817b70));cliff.position.set(0,-2,-32);scene.add(cliff);
+const promenade=new THREE.Mesh(new THREE.BoxGeometry(700,.7,20),mat(0xc6bba3));promenade.position.set(0,1,-5);scene.add(promenade);
+const railMat=mat(0x303b43,.35,.7);for(let x=-345;x<=345;x+=7){let p=new THREE.Mesh(new THREE.BoxGeometry(.22,2.1,.22),railMat);p.position.set(x,2,-15);scene.add(p)}let rail=new THREE.Mesh(new THREE.BoxGeometry(700,.18,.18),railMat);rail.position.set(0,3,-15);scene.add(rail);
+const roadSurf=new THREE.Mesh(new THREE.BoxGeometry(700,.35,16),mat(0x333b43));roadSurf.position.set(0,.65,17);scene.add(roadSurf);
+for(let x=-330;x<330;x+=24){let d=new THREE.Mesh(new THREE.BoxGeometry(9,.08,.22),mat(0xf2d78b));d.position.set(x,.86,17);scene.add(d)}
+const buildings=[];
+function block(x,z,w,d,h,color){let b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(color));b.position.set(x,h/2,z);b.castShadow=true;b.receiveShadow=true;scene.add(b);buildings.push({x,z,w,d,h});let roof=new THREE.Mesh(new THREE.BoxGeometry(w+.5,.55,d+.5),mat(0x414b54));roof.position.set(x,h,z);scene.add(roof);for(let y=4;y<h-2;y+=5)for(let sx=-1;sx<=1;sx++){let win=new THREE.Mesh(new THREE.BoxGeometry(1.5,1.7,.12),mat(0x86c9d8,.3,.1));win.position.set(x+sx*w*.27,y,z-d/2-.08);scene.add(win)}}
+const palette=[0xb8a58d,0xc6b99e,0x9babb0,0xd0c3ad,0x8d9ba2];
+for(let row=0;row<4;row++)for(let col=-8;col<=8;col++){let x=col*34+(row%2)*9,z=48+row*42;if(Math.abs(x)<48&&row<2)continue;let h=18+(Math.abs(col*7+row*13)%5)*5;block(x,z,25+((col+row)%3)*3,25,h,palette[Math.abs(col+row*3)%palette.length])}
+function palm(x,z){let trunk=new THREE.Mesh(new THREE.CylinderGeometry(.35,.55,7,7),mat(0x795333));trunk.position.set(x,4,z);scene.add(trunk);for(let j=0;j<7;j++){let leaf=new THREE.Mesh(new THREE.ConeGeometry(.42,7,5),mat(0x34784a));leaf.position.set(x+Math.cos(j*Math.PI/3.5)*2.2,7.5,z+Math.sin(j*Math.PI/3.5)*2.2);leaf.rotation.z=Math.cos(j*Math.PI/3.5)*.8;leaf.rotation.x=Math.sin(j*Math.PI/3.5)*.8;scene.add(leaf)}}
+for(let x=-320;x<=320;x+=22){palm(x,-10);palm(x,30)}
+// Port quay, container stacks, cranes and cargo ships.
+for(let x=-280;x<=280;x+=70){let wh=new THREE.Mesh(new THREE.BoxGeometry(48,13,25),mat(0x7c8588));wh.position.set(x,-1.5,-105);scene.add(wh);for(let k=0;k<4;k++){let box=new THREE.Mesh(new THREE.BoxGeometry(12,5,8),mat([0x9a4937,0x315e78,0xb28b45][k%3]));box.position.set(x-15+k*10,-6,-80);scene.add(box)}let crane=new THREE.Group();let mast=new THREE.Mesh(new THREE.BoxGeometry(1.4,34,1.4),mat(0xe0a43e));mast.position.y=8;crane.add(mast);let arm=new THREE.Mesh(new THREE.BoxGeometry(24,1.4,1.4),mat(0xe0a43e));arm.position.set(10,24,0);crane.add(arm);crane.position.set(x,-7,-125);scene.add(crane)}
+for(let i=0;i<3;i++){let ship=new THREE.Mesh(new THREE.BoxGeometry(38,5,10),mat(0x273d50));ship.position.set(-180+i*170,-7,-185-i*13);scene.add(ship);let cabin=new THREE.Mesh(new THREE.BoxGeometry(8,7,8),mat(0xe6e0d2));cabin.position.set(-180+i*170,-2,-185-i*13);scene.add(cabin)}
+// Place du 1er Novembre and civic buildings.
+const square=new THREE.Mesh(new THREE.BoxGeometry(95,.6,72),mat(0xb6aa92));square.position.set(0,.35,112);scene.add(square);
+block(-40,142,38,18,22,0xc2b49a);block(43,142,38,18,19,0xd0c3ad);
+function sign(label,x,y,z){let cv=document.createElement('canvas');cv.width=512;cv.height=96;let ctx=cv.getContext('2d');ctx.fillStyle='#172b3c';ctx.fillRect(0,0,512,96);ctx.fillStyle='#fff0c4';ctx.font='bold 38px Arial';ctx.textAlign='center';ctx.fillText(label,256,62);let tx=new THREE.CanvasTexture(cv);let mesh=new THREE.Mesh(new THREE.PlaneGeometry(24,4.5),new THREE.MeshBasicMaterial({map:tx}));mesh.position.set(x,y,z);scene.add(mesh)}
+sign('PLACE DU 1er NOVEMBRE',0,10,75);sign('FRONT DE MER - ORAN',0,9,-14);
+// Santa Cruz hilltop silhouette above the western bay.
+const hill=new THREE.Mesh(new THREE.ConeGeometry(92,115,9),mat(0x77765e));hill.position.set(-210,51,-245);scene.add(hill);
+const fort=new THREE.Mesh(new THREE.BoxGeometry(34,13,25),mat(0xbca77e));fort.position.set(-210,112,-245);scene.add(fort);
+for(let x=-223;x<=-197;x+=13){let tower=new THREE.Mesh(new THREE.CylinderGeometry(3,3,19,8),mat(0xc6b28c));tower.position.set(x,122,-245);scene.add(tower)}
+const chapel=new THREE.Mesh(new THREE.BoxGeometry(12,16,12),mat(0xe5ddc8));chapel.position.set(-190,112,-245);scene.add(chapel);
 const hero=new THREE.Group();scene.add(hero);
 const orange=mat(0xf07819),blue=mat(0x173b91),skin=mat(0xf0b78c),hair=mat(0x17151b),gold=mat(0xffd52b);
 function ball(parent,r,c,x,y,z,sx=1,sy=1,sz=1){let o=new THREE.Mesh(new THREE.SphereGeometry(r,12,10),c);o.position.set(x,y,z);o.scale.set(sx,sy,sz);parent.add(o);return o}
@@ -27,9 +51,9 @@ function limb(parent,a,b,r,c){let v=new THREE.Vector3(...b).sub(new THREE.Vector
 ball(hero,.43,orange,0,1.25,0,.9,1.2,.55);ball(hero,.27,blue,0,.77,0,1,.5,.7);ball(hero,.3,skin,0,2.02,0);ball(hero,.34,hair,0,2.25,0,1,.65,1);
 for(let i=0;i<7;i++){let a=i/7*Math.PI*2;let spike=ball(hero,.13,hair,Math.cos(a)*.24,2.42+(i%2)*.12,Math.sin(a)*.2,.7,1.5,.7);spike.rotation.z=Math.cos(a)*-.8}
 for(let s of [-1,1]){limb(hero,[s*.29,1.55,0],[s*.43,1.1,.02],.14,orange);limb(hero,[s*.43,1.1,.02],[s*.43,.9,.08],.11,skin);limb(hero,[s*.17,.65,0],[s*.2,.25,0],.16,orange);limb(hero,[s*.2,.25,0],[s*.2,.1,.08],.12,blue)}
-hero.position.set(0,0,0);hero.traverse(o=>{if(o.isMesh)o.castShadow=true});
-const orbs=[];for(let i=0;i<5;i++){let a=i*1.256;let x=Math.cos(a)*95,z=Math.sin(a)*95;let g=new THREE.Group();let core=new THREE.Mesh(new THREE.SphereGeometry(1.1,16,12),new THREE.MeshStandardMaterial({color:0xff8a16,emissive:0xff5b00,emissiveIntensity:1.7}));g.add(core);for(let k=0;k<3;k++){let star=ball(g,.13,mat(0xffed79),Math.cos(k*2.09)*1.35,Math.sin(k*2.09)*1.35,0); }g.position.set(x,2.4,z);scene.add(g);orbs.push(g)}
-const enemies=[];for(let i=0;i<6;i++){let a=i* Math.PI/3+0.4,x=Math.cos(a)*145,z=Math.sin(a)*145;let bot=new THREE.Group();let shell=new THREE.Mesh(new THREE.BoxGeometry(1.8,1.5,1.4),mat(0x566574,.45,.55));bot.add(shell);let eye=new THREE.Mesh(new THREE.BoxGeometry(.9,.22,.12),new THREE.MeshBasicMaterial({color:0xff3030}));eye.position.set(0,.15,-.76);bot.add(eye);let ring=new THREE.Mesh(new THREE.TorusGeometry(1.05,.09,6,16),mat(0x9db8c9,.35,.7));ring.rotation.x=Math.PI/2;ring.position.y=-.9;bot.add(ring);bot.position.set(x,2,z);scene.add(bot);enemies.push({mesh:bot,hp:3,attack:0,alive:true,phase:i*1.7})}
+hero.position.set(0,0,76);hero.traverse(o=>{if(o.isMesh)o.castShadow=true});
+const orbs=[];for(let i=0;i<5;i++){let a=i*1.256;let x=Math.cos(a)*125,z=-25+Math.sin(a)*55;let g=new THREE.Group();let core=new THREE.Mesh(new THREE.SphereGeometry(1.1,16,12),new THREE.MeshStandardMaterial({color:0xff8a16,emissive:0xff5b00,emissiveIntensity:1.7}));g.add(core);for(let k=0;k<3;k++){let star=ball(g,.13,mat(0xffed79),Math.cos(k*2.09)*1.35,Math.sin(k*2.09)*1.35,0); }g.position.set(x,2.4,z);scene.add(g);orbs.push(g)}
+const enemies=[];for(let i=0;i<6;i++){let a=i* Math.PI/3+0.4,x=Math.cos(a)*155,z=35+Math.sin(a)*65;let bot=new THREE.Group();let shell=new THREE.Mesh(new THREE.BoxGeometry(1.8,1.5,1.4),mat(0x566574,.45,.55));bot.add(shell);let eye=new THREE.Mesh(new THREE.BoxGeometry(.9,.22,.12),new THREE.MeshBasicMaterial({color:0xff3030}));eye.position.set(0,.15,-.76);bot.add(eye);let ring=new THREE.Mesh(new THREE.TorusGeometry(1.05,.09,6,16),mat(0x9db8c9,.35,.7));ring.rotation.x=Math.PI/2;ring.position.y=-.9;bot.add(ring);bot.position.set(x,2,z);scene.add(bot);enemies.push({mesh:bot,hp:3,attack:0,alive:true,phase:i*1.7})}
 let yaw=0,pitch=.22,fly=false,superSaiyan=false,energy=100,health=100,found=0,defeated=0,velY=0,move={x:0,z:0},keys={},last=performance.now(),started=false,gameOver=false;
 function say(t){let e=document.querySelector('#toast');e.textContent=t;e.style.opacity=1;setTimeout(()=>e.style.opacity=0,1300)}
 function transform(){superSaiyan=!superSaiyan;hero.children.forEach(o=>{if(o.material===hair)o.material=superSaiyan?gold:hair});say(superSaiyan?'SUPER SAIYAN!':'BASE FORM');}
